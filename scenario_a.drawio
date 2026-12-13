@@ -1,0 +1,103 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="scenario-a" name="Сценарий A">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Сценарий A — суточная отчётность сети (Europe/Moscow)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=1;fontColor=#1A365D;" vertex="1" parent="1">
+          <mxGeometry x="40" y="30" width="950" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="f1" value="CSV store_01&lt;br&gt;incoming/YYYY-MM-DD/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="145" width="190" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="f2" value="CSV store_02&lt;br&gt;incoming/YYYY-MM-DD/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="270" width="190" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="locate" value="locate_files&lt;br&gt;Проверить оба файла" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="195" width="210" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="load" value="load_staging&lt;br&gt;Загрузить данные за день" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="590" y="195" width="220" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="keys" value="validate_keys&lt;br&gt;Проверить дубликаты" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="885" y="115" width="210" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="values" value="validate_values&lt;br&gt;Проверить значения и дату" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="885" y="285" width="210" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="publish" value="publish_day&lt;br&gt;После обеих проверок заменить все строки даты&lt;br&gt;оба магазина: DELETE + INSERT в одной транзакции" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="195" width="220" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="mart" value="mart.daily_sales&lt;br&gt;2 строки: по одной на магазин" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1480" y="190" width="220" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="superset" value="Superset&lt;br&gt;Показатели только после публикации" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1480" y="355" width="220" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="failure" value="Ошибка проверки&lt;br&gt;Нет файла одного магазина&lt;br&gt;Публикация не запускается" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="410" width="250" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="status" value="mart.daily_sales_status&lt;br&gt;Последняя попытка: processing / success / failed&lt;br&gt;Время и причина" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#F8CECC;strokeColor=#B85450;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="445" width="250" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="coverage" value="mart.daily_sales_coverage&lt;br&gt;Календарь × ожидаемые магазины&lt;br&gt;published и устаревшие данные" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1480" y="500" width="250" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="Отсутствие опубликованной строки не означает нулевые продажи. В mart.daily_sales_coverage видны наличие публикации и последняя попытка; при неудачном пересчёте прежняя публикация сохраняется и помечается как потенциально устаревшая.&lt;br&gt;&lt;br&gt;PostgreSQL: до 2 повторов с задержкой в минуту. Ошибки файлов и качества: без автоматического повтора. После появления файла очистить locate_files и downstream; после исправления CSV — load_staging и downstream. Failure callback записывает причину, но не скрывает failed-состояние DAG." style="shape=note;whiteSpace=wrap;html=1;size=18;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="610" y="570" width="680" height="155" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" edge="1" parent="1" source="f1" target="locate">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" edge="1" parent="1" source="f2" target="locate">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="оба файла найдены" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#82B366;fontSize=12;" edge="1" parent="1" source="locate" target="load">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#82B366;exitX=1;exitY=0.25;entryX=0;entryY=0.5;" edge="1" parent="1" source="load" target="keys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#82B366;exitX=1;exitY=0.75;entryX=0;entryY=0.5;" edge="1" parent="1" source="load" target="values">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="load" target="publish">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;" edge="1" parent="1" source="keys" target="publish">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;" edge="1" parent="1" source="values" target="publish">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" edge="1" parent="1" source="publish" target="mart">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" edge="1" parent="1" source="mart" target="superset">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="файл отсутствует" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#B85450;fontColor=#B85450;fontSize=12;" edge="1" parent="1" source="locate" target="failure">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="начало попытки" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#B85450;fontColor=#B85450;fontSize=12;" edge="1" parent="1" source="locate" target="status">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" value="успех" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#82B366;fontSize=12;" edge="1" parent="1" source="publish" target="status">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;" edge="1" parent="1" source="mart" target="coverage">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;" edge="1" parent="1" source="status" target="coverage">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e16" value="статус и данные" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;fontSize=12;" edge="1" parent="1" source="coverage" target="superset">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e17" value="ошибка задачи" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#B85450;fontColor=#B85450;fontSize=12;" edge="1" parent="1" source="failure" target="status">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
